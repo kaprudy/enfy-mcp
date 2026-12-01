@@ -3,7 +3,7 @@
 Een gratis, openbare [MCP-server](https://modelcontextprotocol.io) waarmee een AI-assistent (Claude, ChatGPT, Cursor, VS Code en andere MCP-clients) **stroom- en gascontracten van alle Nederlandse energieleveranciers** voor je kan doorrekenen. De bedragen komen uit dezelfde rekenkern als de vergelijker op [enfy.nl](https://enfy.nl): met energiebelasting, netbeheerkosten, teruglevering en btw, per maand doorgerekend.
 
 - **Adres:** `https://enfy.nl/mcp`
-- **Transport:** Streamable HTTP (`POST /mcp`), versie 1.7.0 (wijzigingen: [onderaan](#wijzigingen))
+- **Transport:** Streamable HTTP (`POST /mcp`), versie 1.12.0 (wijzigingen: [onderaan](#wijzigingen))
 - **Inloggen of API-sleutel:** niet nodig
 - **Alleen-lezen, op één tool na.** De rekentools sluiten niets af, versturen niets en wijzigen niets. Alleen `aanmelden_updates` doet iets: die stuurt een bevestigingsmail als je je wilt aanmelden voor mails over je contract (zie [Privacy](#privacy)).
 
@@ -14,7 +14,7 @@ Deze repository bevat alleen documentatie, de registervermelding (`server.json`)
 - De goedkoopste contracten voor jouw verbruik berekenen. Vast en variabel staan op volgorde van kosten in het eerste jaar; dynamisch staat apart, als schatting met een bandbreedte.
 - Je huidige contract doorrekenen met de tarieven van je jaarnota en laten zien wat overstappen oplevert, met een indicatie van de opzegvergoeding.
 - Dynamische stroom- en gasprijzen van vandaag en morgen, netbeheerkosten, energiebelasting, prijswijzigingen en prijshistorie.
-- Uitrekenen of een thuisbatterij loont, met de regels vanaf 2027 (geen salderen).
+- Uitrekenen of een thuisbatterij of zonnepanelen lonen, met de regels vanaf 2027 (geen salderen), en welke thuisaccu en welk contract samen het best passen.
 
 Elk antwoord linkt naar een pagina op enfy.nl met dezelfde cijfers, zodat je de berekening kunt nalezen. Gaf je iets niet op (verbruik, postcode, aansluitwaarde), dan zegt het antwoord wat we aannamen (`defaults_used`), zodat de assistent gericht kan doorvragen.
 
@@ -26,13 +26,18 @@ Elk antwoord linkt naar een pagina op enfy.nl met dezelfde cijfers, zodat je de 
 | `eigen_contract_vergelijken` | Rekent je huidige contract door met de tarieven van je jaarnota en zet het naast de goedkoopste aanbiedingen: besparing per jaar en hoeveel aanbiedingen goedkoper zijn. Met de einddatum van je vaste contract ook een indicatie van de opzegvergoeding en vanaf wanneer overstappen loont. |
 | `dynamisch_of_vast` | Goedkoopste vast, variabel en dynamisch contract naast elkaar, plus de kosten van dynamisch in een paar marktjaren (zoals 2022 en 2024) en de afgelopen 30 dagen. |
 | `netbeheerder` | Netbeheerder voor stroom en gas bij de 4 cijfers van een postcode, met de netbeheerkosten van dit en volgend jaar. |
+| `gemiddelde_energieprijs` | Wat stroom en gas nu gemiddeld kosten per kWh, per m³ en per maand, per contractvorm over alle leveranciers, en vanaf welke prijs een contract goedkoop of duur is. |
+| `verwachting_energieprijzen` | Wat de markt verwacht voor de komende 12 maanden (termijnprijzen), per kWh en m³ incl. belasting en btw, tegenover het afgelopen jaar, en wat er op 1 januari verandert aan energiebelasting en netbeheerkosten. |
 | `stroomprijs_vandaag` | Dynamische stroomprijs (day-ahead) per uur en kwartier voor een dag, kaal en all-in, eventueel met de inkoopvergoeding van een leverancier. |
+| `stroomprijs_komende_dagen` | Welke van de komende dagen (tot 6 dagen vooruit) stroom met een dynamisch contract waarschijnlijk goedkoop, normaal of duur wordt, met het verwachte gemiddelde per dag, de reden in woorden en hoe betrouwbaar de verwachting is. Geen verwachte prijs per uur. Bronnen: enfy.nl en het [Nationaal Energie Dashboard (NED)](https://ned.nl/nl). |
 | `gasprijs_vandaag` | Dynamische gasprijs per gasdag (06:00 tot 06:00), kaal en all-in. |
 | `leverancier_tarieven` | De tarieven per product van één leverancier, zoals op diens pagina op enfy.nl, met de kosten voor een gemiddeld huishouden. |
 | `prijswijzigingen` | Gecontroleerde tariefwijzigingen van leveranciers, nieuwste ingangsdatum eerst, met het effect per maand voor een gemiddeld huishouden. |
 | `prijshistorie` | Stroom, gas, energiebelasting en day-ahead-prijzen per jaar en over de laatste 13 maanden, met bronnen. |
 | `energiebelasting` | Schijven van de energiebelasting en de belastingvermindering voor een jaar, excl. en incl. btw. |
 | `thuisbatterij_berekenen` | Of een thuisbatterij loont: per uur doorgerekend over de afgelopen 12 maanden, met advies, besparing per jaar, terugverdientijd, beste grootte en de verliezen bij laden en ontladen, plus drie echte voorbeelddagen per uur (prijs, laden en ontladen) voor dat huis en die batterij. |
+| `accu_en_contract_berekenen` | Thuisaccu en energiecontract samen voor een huis met zonnepanelen: welke accu financieel het best uitkomt, wat die bespaart, wanneer je hem terugverdient en welke leverancier dan het goedkoopst is, met gas. Alle contracten zonder accu en nog eens met wat de accu op de meter verandert, op volgorde van de totale kosten. Werkt ook als je je teruglevering niet weet. Noemt altijd het advies van Milieu Centraal. |
+| `zonnepanelen_berekenen` | Wat zonnepanelen opleveren vanaf 2027 (geen salderen): opwek per dakvlak naar richting (ook oost-west), hellingshoek en schaduw, hoeveel je zelf gebruikt en teruglevert, de besparing per contract (vast, variabel, dynamisch), de terugverdientijd met een richtprijs of je offerte, het beste aantal panelen, welke omvormer past en wat je wel en niet moet doen. Ook met een warmtepomp, een elektrische auto of een tweede dakvlak. |
 | `methode_en_dekking` | Hoe we vergelijken (volgorde alleen op kosten, wat wel en niet meetelt, privacy) en hoe volledig en actueel de gegevens zijn: leveranciers en producten in de vergelijking, laatste tariefcontrole, marktprijzen en de jaren van energiebelasting en netbeheer. Optioneel voor één leverancier. |
 
 Daarnaast:
@@ -89,10 +94,12 @@ gemini extensions install https://github.com/kaprudy/enfy-mcp
 - "Hier zijn het verbruik en de tarieven van mijn jaarnota. Wat kost mijn huidige contract per jaar en hoeveel bespaar ik als ik overstap?"
 - "Mijn vaste contract loopt nog tot oktober 2028. Kost overstappen nu een opzegvergoeding, en loont het toch?"
 - "Ik heb zonnepanelen en lever 2.800 kWh per jaar terug. Is een dynamisch contract dan goedkoper dan een vast contract?"
+- "Loont het om 12 zonnepanelen op mijn oost-westdak te leggen? We verbruiken 3.200 kWh en hebben een warmtepomp."
 - "Wat kost stroom morgen per uur, en wanneer is het het goedkoopst?"
 - "Welke netbeheerder hoort bij postcode 7707 en wat kost die per jaar?"
 - "Wordt Eneco per 1 januari duurder?"
 - "Ik heb 12.000 Wp zonnepanelen en een dynamisch contract. Loont een thuisbatterij van 10 kWh?"
+- "Zonnepanelen 7.200 Wp, 4.000 kWh stroom, 1.500 m³ gas, teruglevering onbekend, vast contract: welke thuisaccu past bij mij en welke leverancier is dan het goedkoopst?"
 - "Hoe bepalen jullie de volgorde, en hoe actueel zijn de tarieven?"
 - In het Engels: "What is the cheapest energy contract for 2,800 kWh and 1,100 m3 of gas in postcode 3511?"
 
@@ -109,11 +116,14 @@ gemini extensions install https://github.com/kaprudy/enfy-mcp
 
 - **Tarieven:** de openbare tariefpagina's en -documenten van de leveranciers zelf. Elke tariefversie gaat door een validatiestap voordat hij op de site en in de server komt.
 - **Dynamische prijzen:** day-ahead-prijzen van ENTSO-E, gecontroleerd tegen een tweede bron; gasprijzen per gasdag.
+- **Verwachte goedkope en dure dagen:** een eigen berekening met gegevens van het [Nationaal Energie Dashboard (NED)](https://ned.nl/nl) over wind, zon en stroomverbruik, en onze eigen prijshistorie.
 - **Energiebelasting:** de tarieven van de Belastingdienst.
 - **Netbeheer:** de tarieven van de netbeheerders; postcode naar netbeheerder uit de open data van Liander, Enexis, Stedin, Westland Infra, Coteq en RENDO.
 - **Thuisbatterij:** weergegevens van het KNMI en de beursprijzen van de afgelopen 12 maanden.
 
 Vrij te gebruiken met bronvermelding: noem "enfy.nl" als bron en link naar de pagina uit het antwoord. Geaggregeerde cijfers mag je hergebruiken onder [CC BY 4.0](https://enfy.nl/open-data).
+
+Bij de verwachte goedkope en dure dagen noem je twee bronnen, met een link: enfy.nl en het [Nationaal Energie Dashboard (NED)](https://ned.nl/nl). Ze staan samen in `citation.text`. Deze verwachting valt niet onder CC BY 4.0.
 
 ## Limieten
 
@@ -125,7 +135,7 @@ Vrij te gebruiken met bronvermelding: noem "enfy.nl" als bron en link naar de pa
 
 - Gratis te gebruiken. Een berekening is geen aanbod van een leverancier: wie wil overstappen, controleert de voorwaarden bij de leverancier.
 - **Volgorde alleen op kosten** in het eerste jaar. Een betaalde positie staat nooit in die volgorde, maar apart met het label "Betaalde positie". Hoe de site geld verdient: <https://enfy.nl/hoe-wij-vergelijken#verdienmodel>.
-- Antwoorden linken alleen naar pagina's op enfy.nl, nooit naar een leverancier of een affiliate-link. Alleen als bronvermelding staan er soms links naar openbare bronnen (ACM, CBS, wetten.overheid.nl, Belastingdienst). De eigen bron van een leverancier (bijvoorbeeld over groene stroom) staat op onze leverancierspagina; het antwoord linkt daarheen.
+- Antwoorden linken alleen naar pagina's op enfy.nl, nooit naar een leverancier of een affiliate-link. Alleen als bronvermelding staan er soms links naar openbare bronnen (ACM, CBS, NED, wetten.overheid.nl, Belastingdienst). De eigen bron van een leverancier (bijvoorbeeld over groene stroom) staat op onze leverancierspagina; het antwoord linkt daarheen.
 - Fout gezien in een uitkomst? Meld het via <https://enfy.nl/fout-melden>.
 
 ## Links
@@ -142,18 +152,39 @@ Vrij te gebruiken met bronvermelding: noem "enfy.nl" als bron en link naar de pa
 
 **enfy.nl energievergelijker** is a free, public MCP server for the Dutch energy market. It lets an AI assistant compare electricity and gas contracts from all Dutch suppliers for a household's own usage, with energy tax, grid costs, feed-in and VAT included. Tool output is in Dutch (questions in English work too; the tool descriptions carry English keywords) and every answer links to a page on enfy.nl with the same figures. Inputs that were not given are listed in `defaults_used` (e.g. average usage or grid operator), so the assistant can ask a follow-up question.
 
-- **Endpoint:** `https://enfy.nl/mcp` (Streamable HTTP, version 1.7.0). No account or API key. Changelog: see [Wijzigingen](#wijzigingen) below.
-- **Tools (read-only, except `aanmelden_updates`):** `vergelijk_energie` (cheapest contracts), `eigen_contract_vergelijken` (your current contract vs. the market), `dynamisch_of_vast` (dynamic vs. fixed), `netbeheerder` (grid operator and grid costs from a 4-digit postcode), `stroomprijs_vandaag` and `gasprijs_vandaag` (dynamic prices), `leverancier_tarieven` (one supplier's tariffs), `prijswijzigingen` (price changes), `prijshistorie` (price history), `energiebelasting` (energy tax), `thuisbatterij_berekenen` (does a home battery pay off), `methode_en_dekking` (how we rank, coverage of suppliers and how current the data is, new in 1.6.0) and `aanmelden_updates` (sign up for e-mails about your contract with double opt-in, new in 1.7.0).
+- **Endpoint:** `https://enfy.nl/mcp` (Streamable HTTP, version 1.12.0). No account or API key. Changelog: see [Wijzigingen](#wijzigingen) below.
+- **Tools (read-only, except `aanmelden_updates`):** `vergelijk_energie` (cheapest contracts), `eigen_contract_vergelijken` (your current contract vs. the market), `dynamisch_of_vast` (dynamic vs. fixed), `netbeheerder` (grid operator and grid costs from a 4-digit postcode), `gemiddelde_energieprijs` (average price per kWh, m³ and month, and what is cheap or expensive), `verwachting_energieprijzen` (market expectation for the next 12 months), `stroomprijs_vandaag` and `gasprijs_vandaag` (dynamic prices), `stroomprijs_komende_dagen` (forecast of cheap and expensive electricity days, up to 6 days ahead, new in 1.12.0), `leverancier_tarieven` (one supplier's tariffs), `prijswijzigingen` (price changes), `prijshistorie` (price history), `energiebelasting` (energy tax), `thuisbatterij_berekenen` (does a home battery pay off), `accu_en_contract_berekenen` (home battery and cheapest supplier together, including gas, new in 1.11.0), `zonnepanelen_berekenen` (do solar panels pay off: yield by roof direction, tilt and shade, savings per contract, payback, best number of panels and inverter, new in 1.9.0), `methode_en_dekking` (how we rank, coverage of suppliers and how current the data is, new in 1.6.0) and `aanmelden_updates` (sign up for e-mails about your contract with double opt-in, new in 1.7.0).
 - **Connect:** Claude (Settings → Connectors → Add custom connector), ChatGPT (developer mode → create connector, no authentication), Claude Code (`claude mcp add --transport http energievergelijker https://enfy.nl/mcp`), Cursor and VS Code (HTTP server with the URL above, see the JSON snippets in the Dutch section), Gemini CLI (`gemini extensions install https://github.com/kaprudy/enfy-mcp`).
 - **Privacy:** no personal data to calculate. Signing up for e-mails (`aanmelden_updates`) takes your e-mail address only when you ask for it, with a confirmation mail (double opt-in); the address is not logged. Only the first 4 digits of a postcode are accepted; house numbers are refused. No cookies, no IP addresses stored. Daily counts per tool, client family and outcome, and a minimised log of tool calls (numbers and choices only, no free text, no IP) kept for 90 days to check our answers.
 - **Ranking:** by first-year cost only. Any paid position is shown separately and labelled. Answers link only to enfy.nl (plus public sources such as the ACM or CBS as citations), never to suppliers or affiliate links.
-- **Sources and attribution:** suppliers' own published tariffs (validated), ENTSO-E day-ahead prices, Dutch tax authority, grid operators' tariffs and open data, KNMI weather. Free to use with attribution; aggregated figures under CC BY 4.0.
+- **Sources and attribution:** suppliers' own published tariffs (validated), ENTSO-E day-ahead prices, Dutch tax authority, grid operators' tariffs and open data, KNMI weather. Free to use with attribution; aggregated figures under CC BY 4.0. The forecast of cheap and expensive days uses data from [Nationaal Energie Dashboard (NED)](https://ned.nl/nl): name both enfy.nl and NED, with a link (both are in `citation.text`). That forecast is not under CC BY 4.0.
 - **Limits:** 60 MCP requests per minute per client by default (HTTP 429 with `Retry-After` above that).
 - **More:** <https://enfy.nl/api> · <https://enfy.nl/privacy#api>
 
 ---
 
 ## Wijzigingen
+
+### 1.12.0 (1-12-2026)
+- Nieuwe tool `stroomprijs_komende_dagen`: welke van de komende dagen (tot 6 dagen vooruit) stroom met een dynamisch contract waarschijnlijk goedkoop, normaal of duur wordt, vergeleken met de andere dagen. Per dag het verwachte gemiddelde in hele centen met de gemiddelde afwijking, de reden in woorden (wind, zon en verbruik) en de waarschijnlijk goedkoopste 3 uur achter elkaar, plus hoe betrouwbaar de verwachting is. Een verwachting, geen vaste prijs, en geen verwachte prijs per uur. Optioneel met de inkoopvergoeding van één leverancier.
+- Die tool gebruikt gegevens van het Nationaal Energie Dashboard (NED). `attribution` en `citation.text` noemen daar twee bronnen, enfy.nl en NED, elk met een link: neem de hele regel over. Bij alle andere tools verandert de bronvermelding niet.
+
+### 1.11.0 (30-11-2026)
+- Nieuwe tool `accu_en_contract_berekenen`: thuisaccu en energiecontract in één keer. Eerst de accu (zoals `thuisbatterij_berekenen`, met advies per soort), dan alle contracten van de gekozen soort, zonder accu en met wat de accu op de meter verandert (`meter`). De volgorde (`ranked_on`) is op de totale kosten in het eerste jaar, met gas: met accu als die zich binnen de levensduur terugverdient, anders zonder. Ook het goedkoopste contract met welkomstbonus en het contract met de hoogste netto opbrengst van terugleveren, met de plek op kosten. Zonder `teruglevering` schatten we die uit het vermogen van de panelen. Het contract begint niet voor 1 januari 2027. Bij een dynamisch contract staan de contracten zonder accu. `safety` noemt het advies van Milieu Centraal.
+
+### 1.10.0 (30-11-2026)
+- Nieuwe tool `gemiddelde_energieprijs`: de gemiddelde prijs per kWh en per m³ (incl. energiebelasting en btw, en als leveringstarief) en het gemiddelde maandbedrag per contractvorm, met per vaste en variabele contractvorm vanaf welke prijs een contract goedkoop of duur is. Geen invoer nodig.
+- Nieuwe tool `verwachting_energieprijzen`: wat de markt verwacht voor de komende 12 maanden (gemiddelde van de termijnprijzen), met de periode, de datum van de verwachting en de dag van onze controle, en wat er op 1 januari verandert aan energiebelasting en netbeheerkosten. Geen invoer nodig; geen eigen voorspelling.
+- `tools/list` geeft alle tools op één pagina.
+
+### 1.9.0 (23-11-2026)
+- Nieuwe tool `zonnepanelen_berekenen`: wat zonnepanelen een huishouden opleveren vanaf 2027, per uur doorgerekend met de zonnestraling van het KNMI (en de beursprijzen bij dynamisch). Opwek per dakvlak naar richting, hellingshoek en schaduw (oost-west = de helft van de panelen op elk dakvlak, of een tweede dakvlak), eigen gebruik en teruglevering, de besparing per contract, de terugverdientijd met onze richtprijs of de prijs van je offerte, het beste aantal panelen, de omvormer (string, optimizers of micro) en wat je wel en niet moet doen. Met warmtepomp en elektrische auto. Het antwoord linkt naar dezelfde berekening op enfy.nl (/rekenhulp/zonnepanelen/bereken).
+- `vergelijk_energie`: met teruglevering ook `saldering_end`, wat het einde van salderen per 1 januari 2027 kost, met één typisch vast contract en met de goedkoopste aanbieding.
+
+### 1.8.0 (21-11-2026)
+- `eigen_contract_vergelijken`: nieuw argument `eigen_contractvorm` (vast, variabel of dynamisch) voor je huidige contract. Bij variabel geen einddatum en geen opzegvergoeding; bij dynamisch de inkoopvergoeding in plaats van een stroomprijs. `contract` blijft een filter op de aanbiedingen; staat het er zonder `eigen_contractvorm`, dan zegt het antwoord bovenaan wat het filter deed.
+- `vergelijk_energie` en `eigen_contract_vergelijken`: `aantal` boven het maximum (10) geeft geen fout meer maar de 10 aanbiedingen, met een "Let op"-regel en `input_notes`.
+- De meest gevraagde berekeningen (vergelijken, vast of dynamisch, thuisbatterij) staan vooraf klaar, ook direct na nieuwe tarieven: geen wachttijd van enkele seconden meer bij de eerste vraag.
 
 ### 1.7.0 (19-11-2026)
 - Nieuwe tool `aanmelden_updates`: aanmelden voor mails van enfy.nl (herinnering 8 en 2 weken voordat je contract afloopt, maandoverzicht van de goedkoopste contracten, prijswijzigingen van je leverancier). Dubbele bevestiging: wij sturen een mail met precies wat je krijgt, pas na je klik gaat het in. Alleen met jouw toestemming en je eigen e-mailadres; het adres komt niet in ons logboek. Geen aanbiedingen.
