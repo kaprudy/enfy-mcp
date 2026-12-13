@@ -1,4 +1,5 @@
-Documentatie van de MCP-server van enfy.nl (README.md en server.json)
+Documentatie, skill en plugin van de MCP-server van enfy.nl (README.md,
+server.json, GEMINI.md, gemini-extension.json, .claude-plugin en plugins/enfy)
 Copyright (c) 2026 enfy.nl
 
 De tekst in deze repository valt onder Creative Commons Naamsvermelding 4.0

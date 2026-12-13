@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "enfy": {
+      "type": "http",
+      "url": "https://enfy.nl/mcp"
+    }
+  }
+}

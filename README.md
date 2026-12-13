@@ -1,9 +1,9 @@
 # enfy.nl energievergelijker: MCP-server
 
-Een gratis, openbare [MCP-server](https://modelcontextprotocol.io) waarmee een AI-assistent (Claude, ChatGPT, Cursor, VS Code en andere MCP-clients) **stroom- en gascontracten van alle Nederlandse energieleveranciers** voor je kan doorrekenen. De bedragen komen uit dezelfde rekenkern als de vergelijker op [enfy.nl](https://enfy.nl): met energiebelasting, netbeheerkosten, teruglevering en btw, per maand doorgerekend.
+Een gratis, openbare [MCP-server](https://modelcontextprotocol.io) waarmee een AI-assistent (Claude, ChatGPT, Cursor, VS Code en andere MCP-clients) **stroom- en gascontracten van Nederlandse energieleveranciers** voor je kan doorrekenen. De bedragen komen uit dezelfde rekenkern als de vergelijker op [enfy.nl](https://enfy.nl): met energiebelasting, netbeheerkosten, teruglevering en btw, per maand doorgerekend.
 
 - **Adres:** `https://enfy.nl/mcp`
-- **Transport:** Streamable HTTP (`POST /mcp`), versie 1.12.0 (wijzigingen: [onderaan](#wijzigingen))
+- **Transport:** Streamable HTTP (`POST /mcp`), versie 1.12.2 (wijzigingen: [onderaan](#wijzigingen))
 - **Inloggen of API-sleutel:** niet nodig
 - **Alleen-lezen, op één tool na.** De rekentools sluiten niets af, versturen niets en wijzigen niets. Alleen `aanmelden_updates` doet iets: die stuurt een bevestigingsmail als je je wilt aanmelden voor mails over je contract (zie [Privacy](#privacy)).
 
@@ -58,10 +58,19 @@ Gebruik overal hetzelfde adres: `https://enfy.nl/mcp`. Authenticatie: geen. Of j
 claude mcp add --transport http energievergelijker https://enfy.nl/mcp
 ```
 
+**Claude-plugin (MCP-server + skill)**: de plugin in deze repository koppelt de server en voegt de skill `enfy-energie` toe, die Claude vertelt wanneer en hoe hij enfy.nl gebruikt. In Claude Code:
+```bash
+claude plugin marketplace add kaprudy/enfy-mcp
+claude plugin install enfy@enfy-nl
+```
+In claude.ai voeg je `kaprudy/enfy-mcp` toe als marketplace bij de plugins.
+
+**Alleen de skill** (open standaard Agent Skills): [`plugins/enfy/skills/enfy-energie/SKILL.md`](plugins/enfy/skills/enfy-energie/SKILL.md), ook op <https://enfy.nl/.well-known/agent-skills/enfy-energie/SKILL.md>. Voor claude.ai als ZIP: <https://enfy.nl/.well-known/agent-skills/enfy-energie.zip> (uploaden bij Skills). De skill wordt gemaakt uit de instructies van de server en de API-beschrijving en bevat geen bedragen.
+
 **ChatGPT**
-1. Ga naar Instellingen → Apps en connectors → Geavanceerd en zet de ontwikkelaarsmodus aan.
-2. Kies *Maken*, geef de connector een naam en vul de URL in. Authenticatie: geen.
-3. Kies de connector in een nieuw gesprek.
+1. Ga in je browser naar [chatgpt.com/plugins](https://chatgpt.com/plugins), kies het plusje en dan *Add custom MCP server* (alleen op het web).
+2. Geef hem een naam, vul de URL in en kies *No authentication*.
+3. Typ in een nieuw gesprek `@` en kies de server.
 
 **Cursor** (`~/.cursor/mcp.json` of `.cursor/mcp.json` in je project)
 ```json
@@ -150,11 +159,11 @@ Bij de verwachte goedkope en dure dagen noem je twee bronnen, met een link: enfy
 
 ## English
 
-**enfy.nl energievergelijker** is a free, public MCP server for the Dutch energy market. It lets an AI assistant compare electricity and gas contracts from all Dutch suppliers for a household's own usage, with energy tax, grid costs, feed-in and VAT included. Tool output is in Dutch (questions in English work too; the tool descriptions carry English keywords) and every answer links to a page on enfy.nl with the same figures. Inputs that were not given are listed in `defaults_used` (e.g. average usage or grid operator), so the assistant can ask a follow-up question.
+**enfy.nl energievergelijker** is a free, public MCP server for the Dutch energy market. It lets an AI assistant compare electricity and gas contracts from Dutch energy suppliers for a household's own usage, with energy tax, grid costs, feed-in and VAT included. Tool output is in Dutch (questions in English work too; the tool descriptions carry English keywords) and every answer links to a page on enfy.nl with the same figures. Inputs that were not given are listed in `defaults_used` (e.g. average usage or grid operator), so the assistant can ask a follow-up question.
 
-- **Endpoint:** `https://enfy.nl/mcp` (Streamable HTTP, version 1.12.0). No account or API key. Changelog: see [Wijzigingen](#wijzigingen) below.
+- **Endpoint:** `https://enfy.nl/mcp` (Streamable HTTP, version 1.12.2). No account or API key. Changelog: see [Wijzigingen](#wijzigingen) below.
 - **Tools (read-only, except `aanmelden_updates`):** `vergelijk_energie` (cheapest contracts), `eigen_contract_vergelijken` (your current contract vs. the market), `dynamisch_of_vast` (dynamic vs. fixed), `netbeheerder` (grid operator and grid costs from a 4-digit postcode), `gemiddelde_energieprijs` (average price per kWh, m³ and month, and what is cheap or expensive), `verwachting_energieprijzen` (market expectation for the next 12 months), `stroomprijs_vandaag` and `gasprijs_vandaag` (dynamic prices), `stroomprijs_komende_dagen` (forecast of cheap and expensive electricity days, up to 6 days ahead, new in 1.12.0), `leverancier_tarieven` (one supplier's tariffs), `prijswijzigingen` (price changes), `prijshistorie` (price history), `energiebelasting` (energy tax), `thuisbatterij_berekenen` (does a home battery pay off), `accu_en_contract_berekenen` (home battery and cheapest supplier together, including gas, new in 1.11.0), `zonnepanelen_berekenen` (do solar panels pay off: yield by roof direction, tilt and shade, savings per contract, payback, best number of panels and inverter, new in 1.9.0), `methode_en_dekking` (how we rank, coverage of suppliers and how current the data is, new in 1.6.0) and `aanmelden_updates` (sign up for e-mails about your contract with double opt-in, new in 1.7.0).
-- **Connect:** Claude (Settings → Connectors → Add custom connector), ChatGPT (developer mode → create connector, no authentication), Claude Code (`claude mcp add --transport http energievergelijker https://enfy.nl/mcp`), Cursor and VS Code (HTTP server with the URL above, see the JSON snippets in the Dutch section), Gemini CLI (`gemini extensions install https://github.com/kaprudy/enfy-mcp`).
+- **Connect:** Claude (Settings → Connectors → Add custom connector), ChatGPT (chatgpt.com/plugins → Add custom MCP server, no authentication), Claude Code (`claude mcp add --transport http energievergelijker https://enfy.nl/mcp`), Claude plugin with the MCP server and the `enfy-energie` skill (`claude plugin marketplace add kaprudy/enfy-mcp`, then `claude plugin install enfy@enfy-nl`; the skill alone: <https://enfy.nl/.well-known/agent-skills/enfy-energie/SKILL.md>), Cursor and VS Code (HTTP server with the URL above, see the JSON snippets in the Dutch section), Gemini CLI (`gemini extensions install https://github.com/kaprudy/enfy-mcp`).
 - **Privacy:** no personal data to calculate. Signing up for e-mails (`aanmelden_updates`) takes your e-mail address only when you ask for it, with a confirmation mail (double opt-in); the address is not logged. Only the first 4 digits of a postcode are accepted; house numbers are refused. No cookies, no IP addresses stored. Daily counts per tool, client family and outcome, and a minimised log of tool calls (numbers and choices only, no free text, no IP) kept for 90 days to check our answers.
 - **Ranking:** by first-year cost only. Any paid position is shown separately and labelled. Answers link only to enfy.nl (plus public sources such as the ACM or CBS as citations), never to suppliers or affiliate links.
 - **Sources and attribution:** suppliers' own published tariffs (validated), ENTSO-E day-ahead prices, Dutch tax authority, grid operators' tariffs and open data, KNMI weather. Free to use with attribution; aggregated figures under CC BY 4.0. The forecast of cheap and expensive days uses data from [Nationaal Energie Dashboard (NED)](https://ned.nl/nl): name both enfy.nl and NED, with a link (both are in `citation.text`). That forecast is not under CC BY 4.0.
@@ -164,6 +173,20 @@ Bij de verwachte goedkope en dure dagen noem je twee bronnen, met een link: enfy
 ---
 
 ## Wijzigingen
+
+### 1.12.2 (december 2026)
+- Elke tool geeft nu zelf aan of hij alleen leest (`readOnlyHint`), iets kan overschrijven of iets doet wat niet terug te draaien is (`destructiveHint`), buiten onze eigen gegevens komt (`openWorldHint`) en bij herhaling niets extra's doet (`idempotentHint`). Bij de 17 tools die alleen lezen, staat `destructiveHint` nu expliciet op `false`; verder veranderen ze niet.
+- `aanmelden_updates` heeft nu `readOnlyHint: false` en `destructiveHint: true` (dat was `false`). De tool stuurt een mail die je niet kunt terughalen. Bij een bestaand account vervangen de meegestuurde gegevens na je bevestiging de oude. Je assistent kan daarom eerst om bevestiging vragen. De tool werkt verder hetzelfde.
+- `dynamisch_of_vast`: het scenario "Als het zo duur blijft als de afgelopen 30 dagen" noemt het 30-dagengemiddelde zelf naast het jaargemiddelde met het gebruikelijke patroon over het jaar; de andere scenario's zeggen "gemiddeld over het jaar". De toolbeschrijving zegt nu dat de schatting met de termijnprijzen rekent. Live sinds 8-12-2026.
+- `thuisbatterij_berekenen`: met `kwh_per_jaar` noemt het antwoord het opgegeven jaarverbruik; nieuw veld `input.given_yearly_kwh`. Live sinds 8-12-2026.
+- `eigen_contract_vergelijken`: een "Let op" als het daltarief hoger is dan het normaaltarief. Live sinds 8-12-2026.
+- `vergelijk_energie`, `eigen_contract_vergelijken` en `dynamisch_of_vast` eindigen niet meer met een tip om je aan te melden voor mails. Volgens de serverinstructies en de beschrijving van `aanmelden_updates` gebruikt je assistent die tool alleen als de gebruiker er zelf om vraagt, en biedt hij hem niet zelf aan.
+- `aanmelden_updates`: de beschrijving zegt nu dat gegevens van een bestaand account na de klik worden vervangen en dat nog een keer aanroepen een nieuwe bevestigingsmail kan sturen.
+- `netbeheerder`: het antwoord eindigt niet meer met een link om leveranciers te vergelijken (`compare_url` blijft in de data).
+- Serverbeschrijving en teksten zeggen "Nederlandse energieleveranciers" in plaats van "alle".
+
+### 1.12.1 (1-12-2026)
+- `stroomprijs_komende_dagen`: de verwachte afwijking per dag (`margin_micro`) groeit mee met de prijs. Het is een deel van de verwachte kale prijs, of van de gemiddelde kale prijs van de laatste 7 dagen als die hoger is. Bij hoge prijzen was de vaste afwijking te klein. De velden zijn gelijk gebleven. `average_error` is nog steeds de gemiddelde fout over alle verwachtingen samen; gebruik die niet als afwijking van één dag.
 
 ### 1.12.0 (1-12-2026)
 - Nieuwe tool `stroomprijs_komende_dagen`: welke van de komende dagen (tot 6 dagen vooruit) stroom met een dynamisch contract waarschijnlijk goedkoop, normaal of duur wordt, vergeleken met de andere dagen. Per dag het verwachte gemiddelde in hele centen met de gemiddelde afwijking, de reden in woorden (wind, zon en verbruik) en de waarschijnlijk goedkoopste 3 uur achter elkaar, plus hoe betrouwbaar de verwachting is. Een verwachting, geen vaste prijs, en geen verwachte prijs per uur. Optioneel met de inkoopvergoeding van één leverancier.

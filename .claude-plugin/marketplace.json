@@ -1,0 +1,15 @@
+{
+  "name": "enfy-nl",
+  "description": "Plugins of enfy.nl, the Dutch energy comparison site: compare electricity and gas contracts in Claude.",
+  "owner": {
+    "name": "enfy.nl",
+    "url": "https://enfy.nl"
+  },
+  "plugins": [
+    {
+      "name": "enfy",
+      "source": "./plugins/enfy",
+      "description": "Compare Dutch electricity and gas contracts and look up dynamic prices, grid costs and energy tax with enfy.nl (MCP server + skill)."
+    }
+  ]
+}

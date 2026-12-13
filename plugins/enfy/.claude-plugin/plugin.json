@@ -1,0 +1,14 @@
+{
+  "name": "enfy",
+  "displayName": "enfy.nl energievergelijker",
+  "version": "1.12.2",
+  "description": "Compare Dutch electricity and gas contracts for a household and look up dynamic prices, grid costs and energy tax with enfy.nl. Bundles the enfy.nl MCP server and the enfy-energie skill, which tells Claude when and how to use it. Answers in Dutch.",
+  "author": {
+    "name": "enfy.nl",
+    "url": "https://enfy.nl"
+  },
+  "homepage": "https://enfy.nl/energie-vergelijken-met-ai",
+  "repository": "https://github.com/kaprudy/enfy-mcp",
+  "license": "CC-BY-4.0",
+  "keywords": ["energy", "electricity", "gas", "netherlands", "energy contract", "dynamic energy prices", "grid operator", "energy tax", "solar panels", "home battery", "energie vergelijken", "energiecontract", "stroomprijs", "gasprijs"]
+}

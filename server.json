@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "nl.enfy/energievergelijker",
   "title": "enfy.nl energievergelijker (Nederland)",
-  "description": "Compare all Dutch electricity and gas contracts, dynamic prices, grid costs and energy tax (Dutch).",
-  "version": "1.12.0",
+  "description": "Compare Dutch electricity and gas contracts, dynamic prices, grid costs and energy tax (Dutch).",
+  "version": "1.12.2",
   "websiteUrl": "https://enfy.nl/energie-vergelijken-met-ai",
   "repository": {
     "url": "https://github.com/kaprudy/enfy-mcp",
