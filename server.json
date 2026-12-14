@@ -3,7 +3,7 @@
   "name": "nl.enfy/energievergelijker",
   "title": "enfy.nl energievergelijker (Nederland)",
   "description": "Compare Dutch electricity and gas contracts, dynamic prices, grid costs and energy tax (Dutch).",
-  "version": "1.12.2",
+  "version": "1.13.0",
   "websiteUrl": "https://enfy.nl/energie-vergelijken-met-ai",
   "repository": {
     "url": "https://github.com/kaprudy/enfy-mcp",

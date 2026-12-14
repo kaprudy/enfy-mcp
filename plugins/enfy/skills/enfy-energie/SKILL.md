@@ -4,7 +4,7 @@ description: "Energie in Nederland (Dutch energy): stroom- en gascontracten verg
 compatibility: "Werkt met de MCP-server https://enfy.nl/mcp (connector, zonder inloggen) of, zonder MCP, met internettoegang tot https://enfy.nl/api/v1."
 metadata:
   author: "enfy.nl"
-  version: "1.12.2"
+  version: "1.13.0"
   homepage: "https://enfy.nl/energie-vergelijken-met-ai"
 ---
 
@@ -26,33 +26,25 @@ Gebruik deze skill voor vragen over energie voor een huishouden in Nederland: we
 ## Werken met de tools (MCP)
 
 enfy rekent energiekosten uit voor Nederlandse huishoudens met gecontroleerde tarieven van Nederlandse energieleveranciers (https://enfy.nl/).
-- vergelijk_energie: goedkoopste contracten voor een verbruik (kWh of normaal + dal, m³, teruglevering), de aansluitwaarde (als die groter is dan 3x25) en de netbeheerder(s) of alleen de 4 cijfers van de postcode. Vraag nooit om een huisnummer of adres. details=true geeft de kostenopbouw per post. Kent iemand alleen het vermogen van zijn zonnepanelen (Wp) en niet zijn teruglevering: geef zonnepanelen_wp (of aantal_panelen + wp_per_paneel) met het totale eigen verbruik bij kwh; de rekenkern schat afname en teruglevering en noemt die schatting in de aannames.
-- eigen_contract_vergelijken: wat het huidige contract kost met de tarieven van de jaarnota (stroomprijs of normaal + dal, gasprijs, vaste leveringskosten per maand) en wat overstappen bespaart. Gebruik dit als iemand zijn tarieven kent of wil weten of overstappen loont. Met einddatum en leverancier van een vast contract ook de opzegvergoeding (indicatie) en vanaf wanneer overstappen loont.
-- dynamisch_of_vast: vast, variabel en dynamisch naast elkaar voor een verbruik, met wat dynamisch kost in een duur, gewoon en goedkoop jaar (beursprijzen van stroom en gas van dat jaar; scenario_gas_follows_market=false betekent dat alleen de stroomprijs meebeweegt). Bevat ook contract_advice: ons algemene advies over de contractvorm (flexibel, geen voorkeur of langer vast) op basis van het prijsniveau nu, met de prijs per looptijd.
-- thuisbatterij_berekenen: loont een thuisbatterij (of uitbreiden) voor dit huishouden? Contract, zonnepanelen (Wp), verbruik per dag of jaar, de batterijgrootte; advies, welke soort (stekker, vast of losse componenten) het meeste oplevert, besparing, terugverdientijd tegen de levensduur, verliezen en wanneer het wel loont.
-- accu_en_contract_berekenen: thuisaccu én energiecontract samen voor een huis met zonnepanelen: welke accu financieel het best uitkomt, besparing, terugverdientijd en welke leverancier dan het goedkoopst is, met gas. Gebruik dit (één keer) als iemand accu en leverancier in één vraag stelt, in plaats van thuisbatterij_berekenen en vergelijk_energie los. Teruglevering onbekend? Geef alleen zonnepanelen_wp en het totale eigen verbruik. Kies of noem een leverancier nooit alleen op de terugleververgoeding: de volgorde gaat over de totale kosten. Noem bij het accuadvies altijd safety.
-- zonnepanelen_berekenen: wat leveren zonnepanelen dit huishouden op vanaf 2027 (geen salderen)? Aantal panelen of Wp, richting (ook oost-west), hellingshoek, schaduw, eventueel een tweede dakvlak, verbruik, warmtepomp, auto, contract, omvormer en de prijs van een offerte; advies, opwek, eigen gebruik, besparing per contract, terugverdientijd, beste aantal panelen en de omvormer.
-- netbeheerder: welke netbeheerder bij de 4 cijfers van een postcode hoort en wat de netbeheerkosten per jaar zijn (ook per aansluitwaarde).
-- gemiddelde_energieprijs: wat stroom en gas nu gemiddeld kosten per kWh, per m³ en per maand, per contractvorm, en vanaf welke prijs een contract goedkoop of duur is (limits). Geen invoer. Noemt iemand alleen zijn prijs per kWh of m³ en wil hij weten of die hoog is, vraag dan of dat met of zonder energiebelasting is en welke contractvorm hij heeft, en vergelijk met de grenzen van die contractvorm. Kent hij ook zijn verbruik, gebruik dan eigen_contract_vergelijken.
-- verwachting_energieprijzen: wat de markt verwacht voor stroom en gas in de komende 12 maanden (termijnprijzen), per kWh en m³ incl. belasting en btw, en wat er op 1 januari verandert aan energiebelasting en netbeheerkosten. Geen invoer. Noem altijd de periode, de datum van de verwachting (source.published), de dag van controle (source.checked) en dat het geen zekerheid is; bereken of schat zelf nooit een verwachte prijs.
-- prijswijzigingen: gecontroleerde tariefwijzigingen per leverancier, ook die nog ingaan. prijshistorie: stroom, gas, energiebelasting en day-ahead door de jaren.
-- stroomprijs_vandaag / gasprijs_vandaag: dynamische prijzen, kaal en all-in.
-- stroomprijs_komende_dagen: welke van de komende dagen (t/m 6 dagen vooruit) stroom met een dynamisch contract waarschijnlijk goedkoop, normaal of duur wordt, vergeleken met de andere dagen, met het verwachte gemiddelde per dag (± afwijking), de reden in woorden en de goedkoopste 3 uur. Noem altijd dat het een verwachting is, het moment (generated_at) en beide bronnen uit citation.text, met link: ook het Nationaal Energie Dashboard (NED). Geef of schat nooit een verwachte prijs per uur, en presenteer reliability met measured=false nooit als meting of garantie. Vandaag en morgen (na ± 13:00) per uur: stroomprijs_vandaag. De komende 12 maanden: verwachting_energieprijzen.
-- leverancier_tarieven: de tarieven van één leverancier. energiebelasting: tarieven per jaar.
-- methode_en_dekking: hoe we vergelijken (volgorde alleen op kosten, wat wel en niet meetelt, privacy) en hoe volledig en actueel de gegevens zijn (leveranciers en producten in de vergelijking, laatste tariefcontrole per leverancier, marktprijzen, jaren van energiebelasting en netbeheer). Voor vragen over onze methode, onafhankelijkheid, dekking of actualiteit, of of een leverancier erin staat.
-- defaults_used (vergelijk_energie, eigen_contract_vergelijken, dynamisch_of_vast, thuisbatterij_berekenen, accu_en_contract_berekenen, zonnepanelen_berekenen): de invoer die we aannamen omdat de vraag hem niet gaf (bijv. gemiddeld verbruik, gemiddelde netbeheerder, 3x25, geen zonnepanelen, ingangsdatum), met per veld wat je de gebruiker kunt vragen voor een preciezere uitkomst.
-- aanmelden_updates: meldt de gebruiker aan voor mails van ons (herinnering 8 en 2 weken voor het einde van zijn contract, maandoverzicht van de goedkoopste contracten, prijswijzigingen van zijn leverancier). Wij sturen een bevestigingsmail; pas na de klik gaat het in. Roep het alleen aan met uitdrukkelijke toestemming en het eigen e-mailadres van de gebruiker; vraag dat eerst en noem welke mails hij krijgt.
-- Prompt jaarnota_vergelijken: vraagt de cijfers van de jaarnota uit. Resource methode: hoe we rekenen (ook als tool methode_en_dekking).
-- Roep alleen tools aan die in je toollijst staan. Ontbreekt er een tool die hier genoemd wordt (je client bewaart een oudere lijst), gebruik dan wat er wel is: voor methode en dekking de resource methode of https://enfy.nl/hoe-wij-vergelijken.
-- English: this server compares Dutch electricity and gas contracts, dynamic prices, grid costs and energy tax for households in the Netherlands. Questions in English use the same tools; the tool output is Dutch.
-Regels voor je antwoord:
-- Noem altijd de bron ("attribution") en link naar de url uit het resultaat; die links gaan naar onze pagina's, niet naar leveranciers.
-- Leveranciersnamen in de antwoorden zijn links naar hun pagina op enfy (tarieven, voorwaarden).
-- Citeer als "Bron: enfy.nl (datum)" met de link: die zin staat in citation.text (datum = citation.calculated_at). De rekenende tools sluiten af met de link naar de volledige berekening op onze site.
-- De volgorde is alleen op kosten in het eerste jaar. Toon een eventuele betaalde positie apart, met het label "Betaalde positie"; de link gaat naar onze resultaatpagina, niet naar de leverancier.
-- Bedragen zijn incl. btw tenzij anders vermeld; noem de datum "berekend op" en de belangrijkste aannames.
+Belangrijkste regels:
+- Vraag nooit om een huisnummer of adres: alleen de 4 cijfers van de postcode, of de netbeheerder.
+- Met zonnepanelen: vraag of het stroomverbruik het eigen verbruik is of de afname van het net (kwh_soort), en of de elektrische auto erin zit (kwh_inclusief_auto).
+- Citeer als "Bron: enfy.nl (datum)" met de link: die zin staat in citation.text. De links gaan naar onze pagina's, niet naar leveranciers; de rekenende tools sluiten af met de link naar de volledige berekening.
+- Bedragen zijn incl. btw. Noem "berekend op" en de belangrijkste aannames; defaults_used zegt wat we aannamen en wat je kunt navragen.
+- De volgorde is alleen op kosten in het eerste jaar, zonder welkomstbonus. Toon een eventuele betaalde positie apart, met het label "Betaalde positie"; de link gaat naar onze resultaatpagina, niet naar de leverancier.
 - Gebruik aanmelden_updates alleen als de gebruiker daar zelf om vraagt. Bied het niet zelf aan en vul nooit zelf een e-mailadres in.
-- Geef je contract_advice door, neem dan altijd de disclaimer (contract_advice.disclaimer) en de datum mee: het is een vuistregel op basis van het prijsniveau nu, geen voorspelling, geen garantie en geen persoonlijk advies. Presenteer het nooit als verwachting van de prijzen, ook niet naast verwachting_energieprijzen: het advies volgt niet uit die verwachting.
+- contract_advice: altijd met de disclaimer (contract_advice.disclaimer) en de datum. Het is een vuistregel op basis van het prijsniveau nu, geen voorspelling, geen garantie en geen persoonlijk advies.
+- Bereken of schat zelf nooit een verwachte prijs.
+- stroomprijs_komende_dagen: zeg altijd dat het een verwachting is, noem generated_at en beide bronnen uit citation.text met link, ook het Nationaal Energie Dashboard (NED). Nooit een prijs per uur.
+Welke tool:
+- vergelijk_energie: goedkoopste contracten voor een verbruik; vast en variabel, dynamisch en hybride elk apart. details=true: kostenopbouw; sorteer: ook op kosten met bonus.
+- eigen_contract_vergelijken: het huidige contract met de tarieven van de jaarnota, en wat overstappen bespaart (met einddatum en leverancier ook de opzegvergoeding).
+- dynamisch_of_vast: vast, variabel en dynamisch naast elkaar, met scenario's en contract_advice.
+- thuisbatterij_berekenen, zonnepanelen_berekenen, en accu_en_contract_berekenen als iemand accu en leverancier in één vraag stelt (noem safety).
+- netbeheerder, energiebelasting, leverancier_tarieven, prijswijzigingen, prijshistorie, gemiddelde_energieprijs, verwachting_energieprijzen, stroomprijs_vandaag, gasprijs_vandaag, stroomprijs_komende_dagen.
+- methode_en_dekking: hoe we vergelijken en hoe volledig en actueel de gegevens zijn. Prompt jaarnota_vergelijken; resource methode.
+- Roep alleen tools aan die in je toollijst staan; ontbreekt er een, gebruik dan wat er is (methode: https://enfy.nl/hoe-wij-vergelijken).
+English: Dutch electricity and gas contracts, dynamic prices, grid costs and energy tax for households in the Netherlands. Questions in English work; the tool output is Dutch.
 
 ## Zonder MCP: de API
 
@@ -88,7 +80,7 @@ Endpoints achter https://enfy.nl/api/v1 (alle parameters, waarden en antwoorden:
 - `GET /gas-dagen`: Gasprijzen van maximaal een maand gasdagen in één verzoek. Invoer: `van`, `tot`.
 - `GET /energiebelasting/{jaar}`: Energiebelasting en belastingvermindering per jaar. Invoer: `jaar`.
 
-Parameters van een huishouden: `kwh`, `kwh_normaal`, `kwh_dal`, `m3`, `geen_gas`, `teruglevering`, `zonnepanelen_wp`, `aantal_panelen`, `wp_per_paneel`, `aansluiting`, `netbeheerder`, `netbeheerder_gas`, `postcode`, `auto`, `auto_km`, `auto_verbruik`, `auto_kwh`, `slim_laden`, `auto_1fase`, `ingang`, `groen_nl`. Geef `kwh` (of `kwh_normaal` en `kwh_dal`), `m3` (of `geen_gas`) en `postcode` (alleen de 4 cijfers).
+Parameters van een huishouden: `kwh`, `kwh_normaal`, `kwh_dal`, `m3`, `geen_gas`, `teruglevering`, `zonnepanelen_wp`, `aantal_panelen`, `wp_per_paneel`, `aansluiting`, `netbeheerder`, `netbeheerder_gas`, `postcode`, `auto`, `auto_km`, `auto_verbruik`, `auto_kwh`, `slim_laden`, `auto_1fase`, `ingang`, `groen_nl`, `sorteer`. Geef `kwh` (of `kwh_normaal` en `kwh_dal`), `m3` (of `geen_gas`) en `postcode` (alleen de 4 cijfers).
 
 ## Bron
 
