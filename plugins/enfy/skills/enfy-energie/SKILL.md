@@ -66,6 +66,7 @@ Endpoints achter https://enfy.nl/api/v1 (alle parameters, waarden en antwoorden:
 - `GET /eigen-contract`: Kosten van je huidige contract naast de goedkoopste aanbiedingen. Invoer: die van een huishouden, plus `contract`, `looptijd`, `groen`, `aantal`, `stroomprijs`, `stroomprijs_normaal`, `stroomprijs_dal`, `gasprijs`, `vaste_kosten_stroom`, `vaste_kosten_gas`, `vaste_kosten`, `inkoopvergoeding_stroom`, `inkoopvergoeding_gas`, `terugleververgoeding`, `terugleverkosten`, `prijsbasis`, `einddatum`, `leverancier`.
 - `GET /dynamisch-of-vast`: Vast, variabel en dynamisch naast elkaar, met dynamisch bij andere beursprijzen. Invoer: die van een huishouden.
 - `POST /verbruik-vergelijken`: Wat je gemeten uurverbruik bij elke leverancier had gekost. Invoer: JSON in de body.
+- `POST /verbruik-advies`: Welk contract de komende 12 maanden het goedkoopst is met je gemeten uurverbruik. Invoer: JSON in de body.
 - `GET /advies`: Welke contractvorm past bij het prijsniveau nu (vuistregel, geen voorspelling).
 - `GET /netbeheerder`: Netbeheerder en netbeheerkosten bij een postcodegebied. Invoer: `postcode`, `netbeheerder`, `netbeheerder_gas`, `aansluiting`, `m3`, `geen_gas`.
 - `GET /prijswijzigingen`: Gecontroleerde tariefwijzigingen, nieuwste ingangsdatum eerst. Invoer: `leverancier`, `alleen_komend`, `aantal`.
