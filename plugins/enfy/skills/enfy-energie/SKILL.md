@@ -48,7 +48,7 @@ English: Dutch electricity and gas contracts, dynamic prices, grid costs and ene
 
 ## Zonder MCP: de API
 
-JSON-API zonder account of cookies op https://enfy.nl/api/v1. Zonder sleutel geldt per IP-adres een gratis grens van 1.000 verzoeken per dag, waarvan 250 berekeningen, en per minuut 120 verzoeken, 30 berekeningen en 60 MCP-verzoeken. De dagteller begint om 00:00 uur Nederlandse tijd opnieuw. Daarboven volgt status 429 met Retry-After, een uitleg in het Nederlands en het Engels en een link naar https://enfy.nl/api/sleutel.
+JSON-API zonder account of cookies op https://enfy.nl/api/v1. Zonder sleutel geldt per IP-adres een gratis grens per minuut van 120 verzoeken, 30 berekeningen en 60 MCP-verzoeken. Er is geen limiet per dag. Daarboven volgt status 429 met Retry-After, een uitleg in het Nederlands en het Engels en een link naar https://enfy.nl/api/sleutel.
 
 Elk antwoord heeft `data` (de uitkomst) en `meta`: neem `meta.attribution` over als bron, met de link `meta.url` naar onze pagina met dezelfde berekening, en noem `meta.calculated_at` als datum. Vrij te gebruiken met bronvermelding: noem de bron en link naar meta.url. Bedragen zijn een berekening, geen aanbod van een leverancier.
 
