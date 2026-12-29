@@ -3,7 +3,7 @@
 Een gratis, openbare [MCP-server](https://modelcontextprotocol.io) waarmee een AI-assistent (Claude, ChatGPT, Cursor, VS Code en andere MCP-clients) **stroom- en gascontracten van Nederlandse energieleveranciers** voor je kan doorrekenen. De bedragen komen uit dezelfde rekenkern als de vergelijker op [enfy.nl](https://enfy.nl): met energiebelasting, netbeheerkosten, teruglevering en btw, per maand doorgerekend.
 
 - **Adres:** `https://enfy.nl/mcp`
-- **Transport:** Streamable HTTP (`POST /mcp`), versie 1.13.1 (wijzigingen: [onderaan](#wijzigingen))
+- **Transport:** Streamable HTTP (`POST /mcp`), versie 1.14.0 (wijzigingen: [onderaan](#wijzigingen))
 - **Inloggen of API-sleutel:** niet nodig
 - **Alleen-lezen, op één tool na.** De rekentools sluiten niets af, versturen niets en wijzigen niets. Alleen `aanmelden_updates` doet iets: die stuurt een bevestigingsmail als je je wilt aanmelden voor mails over je contract (zie [Privacy](#privacy)).
 
@@ -161,7 +161,7 @@ Bij de verwachte goedkope en dure dagen noem je twee bronnen, met een link: enfy
 
 **enfy.nl energievergelijker** is a free, public MCP server for the Dutch energy market. It lets an AI assistant compare electricity and gas contracts from Dutch energy suppliers for a household's own usage, with energy tax, grid costs, feed-in and VAT included. Tool output is in Dutch (questions in English work too; the tool descriptions carry English keywords) and every answer links to a page on enfy.nl with the same figures. Inputs that were not given are listed in `defaults_used` (e.g. average usage or grid operator), so the assistant can ask a follow-up question.
 
-- **Endpoint:** `https://enfy.nl/mcp` (Streamable HTTP, version 1.13.1). No account or API key. Changelog: see [Wijzigingen](#wijzigingen) below.
+- **Endpoint:** `https://enfy.nl/mcp` (Streamable HTTP, version 1.14.0). No account or API key. Changelog: see [Wijzigingen](#wijzigingen) below.
 - **Tools (read-only, except `aanmelden_updates`):** `vergelijk_energie` (cheapest contracts), `eigen_contract_vergelijken` (your current contract vs. the market), `dynamisch_of_vast` (dynamic vs. fixed), `netbeheerder` (grid operator and grid costs from a 4-digit postcode), `gemiddelde_energieprijs` (average price per kWh, m³ and month, and what is cheap or expensive), `verwachting_energieprijzen` (market expectation for the next 12 months), `stroomprijs_vandaag` and `gasprijs_vandaag` (dynamic prices), `stroomprijs_komende_dagen` (forecast of cheap and expensive electricity days, up to 6 days ahead, new in 1.12.0), `leverancier_tarieven` (one supplier's tariffs), `prijswijzigingen` (price changes), `prijshistorie` (price history), `energiebelasting` (energy tax), `thuisbatterij_berekenen` (does a home battery pay off), `accu_en_contract_berekenen` (home battery and cheapest supplier together, including gas, new in 1.11.0), `zonnepanelen_berekenen` (do solar panels pay off: yield by roof direction, tilt and shade, savings per contract, payback, best number of panels and inverter, new in 1.9.0), `methode_en_dekking` (how we rank, coverage of suppliers and how current the data is, new in 1.6.0) and `aanmelden_updates` (sign up for e-mails about your contract with double opt-in, new in 1.7.0).
 - **Connect:** Claude (Settings → Connectors → Add custom connector), ChatGPT (chatgpt.com/plugins → Add custom MCP server, no authentication), Claude Code (`claude mcp add --transport http energievergelijker https://enfy.nl/mcp`), Claude plugin with the MCP server and the `enfy-energie` skill (`claude plugin marketplace add kaprudy/enfy-mcp`, then `claude plugin install enfy@enfy-nl`; the skill alone: <https://enfy.nl/.well-known/agent-skills/enfy-energie/SKILL.md>), Cursor and VS Code (HTTP server with the URL above, see the JSON snippets in the Dutch section), Gemini CLI (`gemini extensions install https://github.com/kaprudy/enfy-mcp`).
 - **Privacy:** no personal data to calculate. Signing up for e-mails (`aanmelden_updates`) takes your e-mail address only when you ask for it, with a confirmation mail (double opt-in); the address is not logged. Only the first 4 digits of a postcode are accepted; house numbers are refused. No cookies, no IP addresses stored. Daily counts per tool, client family and outcome, and a minimised log of tool calls (numbers and choices only, no free text, no IP) kept for 90 days to check our answers.
@@ -173,6 +173,10 @@ Bij de verwachte goedkope en dure dagen noem je twee bronnen, met een link: enfy
 ---
 
 ## Wijzigingen
+
+### 1.14.0 (29-12-2026)
+- Een welkomstbonus waarvan het bedrag van het verbruik afhangt (nu bij Mega, Innova Energie, Gewoon Energie en Budget Thuis) telt weer mee, met het bedrag dat bij het verbruik hoort: stroom min teruglevering, en gas. `bonus_depends_on_usage` is alleen nog `true` als we dat bedrag niet kennen; `bonus` is dan `null`.
+- `leverancier_tarieven`: `discounts[].by_usage` met de bedragen per verbruik.
 
 ### 1.13.1 (29-12-2026)
 - Hangt het bedrag van de welkomstbonus af van het verbruik (nu Mega, Innova Energie, Gewoon Energie en Budget Thuis), dan telt die niet mee. `bonus` is dan `null` en het nieuwe veld `bonus_depends_on_usage` is `true`. De volgorde (kosten zonder bonus) verandert niet; `rank_with_bonus` wel.
