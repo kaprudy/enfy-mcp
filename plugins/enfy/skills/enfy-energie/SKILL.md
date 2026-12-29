@@ -4,7 +4,7 @@ description: "Energie in Nederland (Dutch energy): stroom- en gascontracten verg
 compatibility: "Werkt met de MCP-server https://enfy.nl/mcp (connector, zonder inloggen) of, zonder MCP, met internettoegang tot https://enfy.nl/api/v1."
 metadata:
   author: "enfy.nl"
-  version: "1.13.0"
+  version: "1.13.1"
   homepage: "https://enfy.nl/energie-vergelijken-met-ai"
 ---
 
